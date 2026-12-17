@@ -224,6 +224,25 @@ def _check(label: str, ok: bool, hint: str = "") -> bool:
     return ok
 
 
+def cmd_update(args) -> int:
+    from . import update
+    info = update.check()
+    if info.error:
+        print(info.error)
+        return 1
+    if not info.available:
+        print("Up to date.")
+        return 0
+    print(f"{info.behind} new change(s):")
+    for ln in info.changes:
+        print("  -", ln)
+    if args.check:
+        return 0
+    ok, msg = update.apply()
+    print(msg)
+    return 0 if ok else 1
+
+
 def cmd_doctor(args) -> int:
     cfg = Config.load()
     out(f"goffload {__version__}  python {sys.version.split()[0]}")
@@ -270,6 +289,9 @@ def cmd_doctor(args) -> int:
         out(f"  [ok] colour stylesheet: {css}")
     else:
         out("  [..] colour stylesheet: none (the app uses your GTK theme, which is fine)")
+    from . import update as _u
+    out(f"  [{'ok' if _u.source_dir() else '..'}] updates: "
+        + (f"from {_u.source_dir()}" if _u.source_dir() else "not installed from a GitHub clone (no self-update)"))
     from . import theme as _t
     gcss = Path.home() / ".config" / "gtk-4.0" / "gtk.css"
     dk = _t.gtk_wants_dark()
@@ -325,6 +347,9 @@ def build_parser() -> argparse.ArgumentParser:
     si.set_defaults(fn=cmd_state_import)
     sub.add_parser("config", help="show settings").set_defaults(fn=cmd_config)
     sub.add_parser("theme-install", help="install the Caelestia colour template").set_defaults(fn=cmd_theme_install)
+    su = sub.add_parser("update", help="get the newest version from GitHub")
+    su.add_argument("--check", action="store_true", help="only look, do not install")
+    su.set_defaults(fn=cmd_update)
     sub.add_parser("doctor", help="check dependencies").set_defaults(fn=cmd_doctor)
     return p
 

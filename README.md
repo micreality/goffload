@@ -108,3 +108,18 @@ or Google Drive. Expect to report small issues here:
 python -m venv --system-site-packages .venv && .venv/bin/pip install -e '.[test]'
 .venv/bin/pytest -q
 ```
+
+## Install and update from GitHub
+
+```bash
+sudo pacman -S --needed git
+git clone https://github.com/micreality/goffload.git ~/goffload
+~/goffload/install.sh
+```
+
+The app looks for a newer version on GitHub when it opens (at most every six hours) and shows an **Update now**
+bar. Nothing is installed without your click, and never while an import is running. **Settings -> Updates** turns
+the check off or runs it now. From a terminal: `goffload update --check` or `goffload update`.
+Updating only fast-forwards the folder you cloned; if you edited files in it, it leaves them alone.
+
+To remove it: `~/goffload/install.sh --remove` (your footage, catalog and settings are kept).

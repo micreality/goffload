@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import os
 import shutil
+import subprocess
 import sys
 import threading
 from pathlib import Path
@@ -16,6 +17,7 @@ from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
 from .. import theme  # noqa: E402
 from .. import system  # noqa: E402
+from .. import update  # noqa: E402
 from ..autopull import mount_now  # noqa: E402
 from ..backup import find_state_folder, restore_state, run_backup, targets_of  # noqa: E402
 from ..catalog import Catalog  # noqa: E402
@@ -587,6 +589,20 @@ class SettingsPage(Adw.PreferencesPage):
         self.cam.connect("apply", self._cameras_apply)
         gc.add(self.cam)
 
+        gu = Adw.PreferencesGroup(title="Updates",
+                                  description="Updates come from GitHub. The app only looks when it opens and asks before installing.")
+        self.add(gu)
+        ur = Adw.SwitchRow(title="Check for updates when the app opens", active=cfg.check_updates)
+        ur.connect("notify::active", lambda r, _p: self._set("check_updates", r.get_active()))
+        gu.add(ur)
+        self.upd_row = Adw.ActionRow(title="Check now",
+                                     subtitle="" if update.source_dir() else
+                                     "Not installed from a GitHub clone, so there is nothing to update from.")
+        self.upd_btn = Gtk.Button(label="Check", valign=Gtk.Align.CENTER, sensitive=update.source_dir() is not None)
+        self.upd_btn.connect("clicked", lambda *_: self.win.check_for_updates(True))
+        self.upd_row.add_suffix(self.upd_btn)
+        gu.add(self.upd_row)
+
         g3 = Adw.PreferencesGroup(title="Appearance")
         self.add(g3)
         cfg_home = Path(os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config")
@@ -598,6 +614,14 @@ class SettingsPage(Adw.PreferencesPage):
         g3.add(self.colors)
         self._colors_status()
         self.recheck()
+
+    def update_status(self, info) -> None:
+        if info.error:
+            self.upd_row.set_subtitle(info.error)
+        elif info.available:
+            self.upd_row.set_subtitle(f"{info.behind} new change(s) available.")
+        else:
+            self.upd_row.set_subtitle("Up to date.")
 
     # ---------------------------------------------------------------- helpers
     def _set(self, key, value) -> None:
@@ -714,6 +738,10 @@ class MainWindow(Adw.ApplicationWindow):
                                  button_label="Install", revealed=False)
         self.banner.connect("button-clicked", lambda *_: self.install_missing())
         tv.add_top_bar(self.banner)
+        self.update_bar = Adw.Banner(title="", button_label="Update now", revealed=False)
+        self.update_bar.connect("button-clicked", lambda *_: self.install_update())
+        tv.add_top_bar(self.update_bar)
+        self._update_info = None
         self._missing: list[tuple[str, str]] = []
         self._browsers: dict[str, CardBrowser] = {}
         self.toasts = Adw.ToastOverlay()
@@ -733,6 +761,46 @@ class MainWindow(Adw.ApplicationWindow):
             self.stack.set_visible_child_name("library")
         self.library.refresh()
         self.connect("close-request", self._close_requested)
+        if cfg.check_updates and update.source_dir() is not None and update.due():
+            GLib.timeout_add_seconds(4, lambda: (self.check_for_updates(False), False)[1])   # after the window is up
+
+    # ---------------------------------------------------------------- updates (a check never installs anything)
+    def check_for_updates(self, manual: bool = True) -> None:
+        def done(info, err):
+            if err or info is None:
+                info = update.UpdateInfo(error=str(err or "check failed"))
+            if not info.error:
+                update.mark_checked()
+            self._update_info = info
+            if info.available and not info.dirty:
+                n = info.behind
+                self.update_bar.set_title(f"A new version is ready ({n} change{'s' if n != 1 else ''}): "
+                                             + (info.changes[0] if info.changes else ""))
+                self.update_bar.set_revealed(True)
+            elif manual:
+                self.toast(info.error or ("Update available, but this folder has edits of its own, so it was not touched."
+                                          if info.available else "You are up to date."))
+            self.settings_page.update_status(info)
+        in_thread(update.check, done)
+
+    def install_update(self) -> None:
+        if self.importer.active:
+            self.toast("An import is running. Update after it finishes.")
+            return
+        self.update_bar.set_revealed(False)
+        self.toast("Updating… the app will restart.")
+
+        def done(res, err):
+            ok, msg = res if res else (False, str(err))
+            if not ok:
+                self.toast(msg)
+                self.update_bar.set_revealed(True)
+                return
+            exe = Path.home() / ".local" / "bin" / "goffload"
+            subprocess.Popen(["sh", "-c", f'sleep 1; exec "{exe}" gui'], start_new_session=True,
+                             stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+            self.get_application().quit()
+        in_thread(update.apply, done)
 
     def toast(self, text: str) -> None:
         self.toasts.add_toast(Adw.Toast.new(text))

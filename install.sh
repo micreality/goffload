@@ -70,7 +70,9 @@ PY
 python3 -m venv --system-site-packages "$VENV"
 "$VENV/bin/pip" install --quiet --upgrade "$HERE"
 
-mkdir -p "$BIN" "$DATA/applications" "$CONF/systemd/user"
+mkdir -p "$BIN" "$DATA/applications" "$CONF/systemd/user" "$DATA/goffload"
+# remember which folder this came from, so the app can offer updates from it
+printf '%s\n' "$HERE" > "$DATA/goffload/source-dir"
 ln -sf "$VENV/bin/goffload" "$BIN/goffload"
 # absolute path: app launchers often do not have ~/.local/bin on their PATH
 sed "s|^Exec=goffload|Exec=$BIN/goffload|" "$HERE/packaging/dev.goffload.GoPro.desktop" > "$DATA/applications/dev.goffload.GoPro.desktop"

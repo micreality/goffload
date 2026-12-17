@@ -71,6 +71,7 @@ class Config:
     backup_after_import: bool = False   # run configured backups when an import finishes
     library_mountpoint: str = ""        # set when the library itself lives on a NAS mount
     card_sort: str = "date_old"         # how the card browser orders recordings
+    check_updates: bool = True          # look for a new version on GitHub when the app opens (never installs by itself)
     camera_hosts: list = field(default_factory=list)  # extra camera addresses, e.g. "10.5.5.9" or "192.168.1.50:8080"
 
     @classmethod
