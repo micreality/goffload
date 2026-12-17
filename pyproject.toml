@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "goffload"
+version = "0.1.0"
+description = "GoPro offload, library, bookmarks and backup for Linux (GTK4 + libadwaita)"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+dependencies = []            # PyGObject comes from your distro (python-gobject), not PyPI
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[project.scripts]
+goffload = "goffload.cli:main"
+
+[tool.setuptools]
+packages = ["goffload", "goffload.sources", "goffload.ui"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

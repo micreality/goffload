@@ -1,0 +1,11 @@
+[Unit]
+Description=GoPro Offload - notice GoPro cards when they are inserted
+
+[Service]
+Type=simple
+ExecStart=%h/.local/bin/goffload watch
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=default.target

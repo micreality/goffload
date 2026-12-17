@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=GoPro Offload
+GenericName=GoPro importer and library
+Comment=Import, review, bookmark and back up GoPro footage
+Exec=goffload gui
+Icon=camera-video
+Terminal=false
+Categories=AudioVideo;Video;
+StartupWMClass=dev.goffload.GoPro
+StartupNotify=true

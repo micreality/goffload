@@ -1,0 +1,28 @@
+/* Caelestia template for GoPro Offload.
+ *
+ * Install:  cp goffload.css ~/.config/caelestia/templates/goffload.css
+ * Caelestia renders {{ colour.hex }} placeholders into
+ * ~/.local/state/caelestia/theme/goffload.css, which the app loads and reloads
+ * live. If your Caelestia version renders hex values with a leading '#', the
+ * app collapses the resulting '##' automatically.
+ *
+ * Only libadwaita's named colours are overridden, so everything in the app
+ * (and any other libadwaita app) picks them up consistently.
+ */
+@define-color accent_bg_color #{{ primary.hex }};
+@define-color accent_color #{{ primary.hex }};
+@define-color accent_fg_color #{{ onPrimary.hex }};
+@define-color window_bg_color #{{ surface.hex }};
+@define-color window_fg_color #{{ onSurface.hex }};
+@define-color view_bg_color #{{ surfaceContainerLow.hex }};
+@define-color view_fg_color #{{ onSurface.hex }};
+@define-color headerbar_bg_color #{{ surfaceContainer.hex }};
+@define-color headerbar_fg_color #{{ onSurface.hex }};
+@define-color sidebar_bg_color #{{ surfaceContainer.hex }};
+@define-color sidebar_fg_color #{{ onSurface.hex }};
+@define-color card_bg_color #{{ surfaceContainerHigh.hex }};
+@define-color card_fg_color #{{ onSurface.hex }};
+@define-color popover_bg_color #{{ surfaceContainerHigh.hex }};
+@define-color popover_fg_color #{{ onSurface.hex }};
+@define-color error_bg_color #{{ error.hex }};
+@define-color destructive_bg_color #{{ error.hex }};

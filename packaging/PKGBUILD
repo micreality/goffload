@@ -1,0 +1,34 @@
+# Maintainer: you <you@example.com>
+# Edit `url`/`source` to point at YOUR repository, then: makepkg -si
+pkgname=goffload
+pkgver=0.1.0
+pkgrel=1
+pkgdesc='GoPro offload, library, bookmarks and backup (GTK4 + libadwaita)'
+arch=('any')
+url='https://github.com/YOUR_USER/goffload'
+license=('MIT')
+depends=('python' 'python-gobject' 'gtk4' 'libadwaita' 'ffmpeg' 'libnotify' 'udisks2')
+makedepends=('python-build' 'python-installer' 'python-setuptools' 'python-wheel')
+optdepends=('rsync: backups to a NAS or external drive'
+            'rclone: backups to Google Drive and other clouds'
+            'gst-libav: HEVC/H.264 playback in the built-in player'
+            'gst-plugins-good: video playback'
+            'gst-plugins-bad: video playback and hardware decoding'
+            'kdenlive: open clips in an editor')
+source=("$pkgname-$pkgver.tar.gz::$url/archive/refs/tags/v$pkgver.tar.gz")
+sha256sums=('SKIP')
+
+build() {
+  cd "$pkgname-$pkgver"
+  python -m build --wheel --no-isolation
+}
+
+package() {
+  cd "$pkgname-$pkgver"
+  python -m installer --destdir="$pkgdir" dist/*.whl
+  install -Dm644 packaging/dev.goffload.GoPro.desktop "$pkgdir/usr/share/applications/dev.goffload.GoPro.desktop"
+  install -Dm644 data/goffload.css "$pkgdir/usr/share/goffload/goffload.css"
+  sed 's|%h/.local/bin/goffload|/usr/bin/goffload|' packaging/goffload-watch.service \
+    | install -Dm644 /dev/stdin "$pkgdir/usr/lib/systemd/user/goffload-watch.service"
+  install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+}
