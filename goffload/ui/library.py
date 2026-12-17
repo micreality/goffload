@@ -202,6 +202,7 @@ class LibraryView(Gtk.Box):
         # A Picture asks for the image's own size; clamp both axes so every tile is the same card size.
         vclamp = Adw.Clamp(orientation=Gtk.Orientation.VERTICAL, maximum_size=TILE_H, tightening_threshold=TILE_H)
         hclamp = Adw.Clamp(orientation=Gtk.Orientation.HORIZONTAL, maximum_size=TILE_W, tightening_threshold=TILE_W)
+        vclamp.set_size_request(-1, TILE_H)
         vclamp.set_child(pic)
         hclamp.set_child(vclamp)
         frame.set_child(hclamp)

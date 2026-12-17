@@ -289,6 +289,13 @@ def cmd_doctor(args) -> int:
         out(f"  [ok] colour stylesheet: {css}")
     else:
         out("  [..] colour stylesheet: none (the app uses your GTK theme, which is fine)")
+    from . import theme as _th
+    pal = _th.palette_path()
+    if pal:
+        pp = _th.read_palette(pal)
+        out(f"  [ok] iNiR colours: {pal} ({'dark' if _th.palette_is_dark(pp) else 'light'}, accent {pp.get('primary', '?')})")
+    else:
+        out("  [..] iNiR colours: colors.json not found (using your GTK theme)")
     from . import update as _u
     out(f"  [{'ok' if _u.source_dir() else '..'}] updates: "
         + (f"from {_u.source_dir()}" if _u.source_dir() else "not installed from a GitHub clone (no self-update)"))

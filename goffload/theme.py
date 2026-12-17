@@ -44,13 +44,111 @@ def normalize(css: str) -> str | None:
 
 
 def load_css() -> tuple[str | None, Path | None]:
+    """Your own stylesheet / Caelestia's wins; otherwise the palette iNiR generated from your wallpaper."""
     p = find_css()
-    if not p:
-        return None, None
+    if p:
+        try:
+            return normalize(p.read_text()), p
+        except OSError:
+            return None, p
+    pal = palette_path()
+    if pal:
+        css = palette_css(read_palette(pal))
+        if css:
+            return css, pal
+    return None, None
+
+
+# ---------------------------------------------------------------- iNiR / matugen palette
+def palette_candidates() -> list[Path]:
+    """colors.json is what iNiR (and the end-4 style shells it grew from) write after every wallpaper change."""
+    state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local/state")
+    return [
+        Path(os.environ["GOFFLOAD_PALETTE"]) if os.environ.get("GOFFLOAD_PALETTE") else Path("/nonexistent"),
+        state / "quickshell" / "user" / "generated" / "colors.json",
+    ]
+
+
+def palette_path() -> Path | None:
+    for p in palette_candidates():
+        if p.is_file():
+            return p
+    return None
+
+
+_HEX = re.compile(r"^#?([0-9a-fA-F]{6})([0-9a-fA-F]{2})?$")
+
+
+def _hex(value) -> str | None:
+    if isinstance(value, dict):                       # some matugen templates nest {"color": "#..."}
+        value = value.get("color") or value.get("hex") or value.get("value")
+    if not isinstance(value, str):
+        return None
+    m = _HEX.match(value.strip())
+    return "#" + m.group(1).lower() if m else None
+
+
+def read_palette(path: Path, prefer_dark: bool | None = None) -> dict[str, str]:
+    """Material You roles -> '#rrggbb'. Flat files are used as they are; a file holding both
+    {"dark": {...}, "light": {...}} gives the one that matches prefer_dark (dark when unknown)."""
+    import json
     try:
-        return normalize(p.read_text()), p
-    except OSError:
-        return None, p
+        data = json.loads(path.read_text())
+    except (OSError, ValueError):
+        return {}
+    if not isinstance(data, dict):
+        return {}
+    for key in ("colors", "palette"):
+        if isinstance(data.get(key), dict):
+            data = data[key]
+    if isinstance(data.get("dark"), dict) or isinstance(data.get("light"), dict):
+        pick = "light" if prefer_dark is False else "dark"
+        data = data.get(pick) or data.get("dark") or data.get("light") or {}
+    out = {}
+    for k, v in data.items():
+        h = _hex(v)
+        if h:
+            out[str(k).lower().replace("-", "_")] = h
+    return out
+
+
+def palette_css(p: dict[str, str]) -> str | None:
+    """libadwaita named colours from a Material palette. None when it lacks the essentials."""
+    def pick(*names):
+        for n in names:
+            if n in p:
+                return p[n]
+        return None
+    surface = pick("surface", "background")
+    fg = pick("on_surface", "on_background")
+    accent = pick("primary")
+    if not (surface and fg and accent):
+        return None
+    on_accent = pick("on_primary") or surface
+    low = pick("surface_container_low", "surface_container", "surface_variant") or surface
+    mid = pick("surface_container", "surface_variant") or surface
+    high = pick("surface_container_high", "surface_container", "surface_variant") or surface
+    err = pick("error") or "#e5534b"
+    on_err = pick("on_error") or "#ffffff"
+    rows = [
+        ("accent_bg_color", accent), ("accent_color", accent), ("accent_fg_color", on_accent),
+        ("window_bg_color", surface), ("window_fg_color", fg),
+        ("view_bg_color", low), ("view_fg_color", fg),
+        ("headerbar_bg_color", mid), ("headerbar_fg_color", fg),
+        ("sidebar_bg_color", mid), ("sidebar_fg_color", fg),
+        ("card_bg_color", high), ("card_fg_color", fg),
+        ("popover_bg_color", high), ("popover_fg_color", fg),
+        ("dialog_bg_color", high), ("dialog_fg_color", fg),
+        ("error_bg_color", err), ("error_color", err), ("error_fg_color", on_err),
+        ("destructive_bg_color", err), ("destructive_color", err), ("destructive_fg_color", on_err),
+    ]
+    return "".join(f"@define-color {n} {v};\n" for n, v in rows)
+
+
+def palette_is_dark(p: dict[str, str]) -> bool | None:
+    bg = p.get("surface") or p.get("background")
+    lum = _luminance(bg) if bg else None
+    return None if lum is None else lum < 0.5
 
 
 # ---------------------------------------------------------------- light or dark when the desktop does not say

@@ -63,7 +63,7 @@ class ThemeLoader:
             Gtk.StyleContext.add_provider_for_display(self.display, self.base, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
             Gtk.StyleContext.add_provider_for_display(self.display, self.provider, Gtk.STYLE_PROVIDER_PRIORITY_APPLICATION)
         self.reload()
-        for cand in theme.candidates():
+        for cand in theme.candidates() + theme.palette_candidates():
             self._watch(cand)
 
     def _watch(self, path) -> None:
@@ -79,7 +79,13 @@ class ThemeLoader:
         return False
 
     def reload(self) -> None:
-        css, _path = theme.load_css()
+        css, path = theme.load_css()
+        if css and path is not None and path.suffix == ".json":
+            # the colours came from iNiR's palette: make light/dark match it so default widgets stay readable
+            dark = theme.palette_is_dark(theme.read_palette(path))
+            if dark is not None:
+                Adw.StyleManager.get_default().set_color_scheme(
+                    Adw.ColorScheme.FORCE_DARK if dark else Adw.ColorScheme.FORCE_LIGHT)
         try:
             self.provider.load_from_string(css or "")
         except Exception:  # noqa: BLE001 - a bad stylesheet must never break the app
@@ -154,7 +160,7 @@ class SourceRow(Gtk.Box):
         self.add_css_class("card")
         self.add_css_class("goffload-source")
         head = Gtk.Box(spacing=16)
-        icon = Gtk.Image.new_from_icon_name("camera-video-symbolic" if s.kind == "camera" else "media-flash-symbolic")
+        icon = Gtk.Image.new_from_icon_name("camera-video-symbolic" if s.kind == "camera" else "drive-harddisk-symbolic")
         icon.set_pixel_size(32)
         text = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4, hexpand=True, valign=Gtk.Align.CENTER)
         self.title = Gtk.Label(label=s.label, xalign=0, wrap=True)
@@ -503,7 +509,7 @@ class BackupPage(Adw.PreferencesPage):
 
 class SettingsPage(Adw.PreferencesPage):
     def __init__(self, win: "MainWindow"):
-        super().__init__(title="Settings", icon_name="preferences-system-symbolic")
+        super().__init__(title="Settings", icon_name="emblem-system-symbolic")
         self.win = win
         cfg = win.cfg
 
@@ -753,11 +759,11 @@ class MainWindow(Adw.ApplicationWindow):
         self.library = LibraryView(self, catalog)
         self.importer = ImportPage(self)
         self.backup_page = BackupPage(self)
-        self.stack.add_titled_with_icon(self.importer, "import", "Import", "media-flash-symbolic")
+        self.stack.add_titled_with_icon(self.importer, "import", "Import", "drive-harddisk-symbolic")
         self.stack.add_titled_with_icon(self.library, "library", "Library", "folder-videos-symbolic")
         self.stack.add_titled_with_icon(self.backup_page, "backup", "Backup", "folder-download-symbolic")
         self.settings_page = SettingsPage(self)
-        self.stack.add_titled_with_icon(self.settings_page, "settings", "Settings", "preferences-system-symbolic")
+        self.stack.add_titled_with_icon(self.settings_page, "settings", "Settings", "emblem-system-symbolic")
         if catalog.stats()["clips"]:
             self.stack.set_visible_child_name("library")
         self.library.refresh()

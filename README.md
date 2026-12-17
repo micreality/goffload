@@ -4,6 +4,23 @@ Look through a GoPro card, import only what you want, then organise, bookmark an
 Linux, GTK4 + libadwaita; developed for Arch with Niri/iNiR but it runs on any desktop. After the one-time
 install **everything is done with buttons**; there is nothing to type.
 
+## Screenshots
+
+Taken from the real app against a fake card of generated test footage (`tools/make_test_media.py`, so no copyrighted
+clips). The colours are a *sample* iNiR palette; on your desktop the app uses your own wallpaper colours.
+Regenerate them with `tools/showcase.py`.
+
+| | |
+|---|---|
+| ![Import](docs/screenshots/01-import.png) | ![Card browser](docs/screenshots/02-card-browser.png) |
+| **Plug in a card:** nothing is copied until you choose. | **Look through the card first:** tick what you want, sort, preview. |
+| ![Photo preview](docs/screenshots/03-photo-preview.png) | ![Clear the card](docs/screenshots/04-clear-card.png) |
+| **Preview** photos and videos straight from the card. | **Clear the card:** only verified copies can be picked; never automatic. |
+| ![Library](docs/screenshots/05-library.png) | ![Backup](docs/screenshots/07-backup.png) |
+| **Library** with shoots, days, ratings and tags. | **Backup** to a NAS or Google Drive (copy only). |
+| ![Settings](docs/screenshots/08-settings.png) | ![Narrow window](docs/screenshots/10-narrow-library.png) |
+| **Settings.** | **Small windows** switch to a bottom tab bar. |
+
 ## Install: one line, once
 
 Open a terminal (the only time you need one) and paste this. It assumes the download is in `~/Downloads`:

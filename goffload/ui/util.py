@@ -62,7 +62,7 @@ def fit_tiles(scrolled, flow, tiles, margin: int, gap: int, target: int = 240, l
             state["w"], state["n"] = w, len(items)
             avail = max(lo, w - 2 * margin)
             cols = max(1, round((avail + gap) / (target + gap)))
-            width = max(lo, min(hi, (avail - gap * (cols - 1)) // cols))
+            width = max(lo, min(hi, (avail - gap * (cols - 1)) // cols - 8))   # each FlowBox cell adds ~6px of its own padding
             flow.set_min_children_per_line(1)           # never force a minimum width: the window must stay shrinkable
             flow.set_max_children_per_line(cols)
             for box, hc, vc in items:
@@ -71,6 +71,7 @@ def fit_tiles(scrolled, flow, tiles, margin: int, gap: int, target: int = 240, l
                 hc.set_tightening_threshold(width)
                 vc.set_maximum_size(int(width * aspect))
                 vc.set_tightening_threshold(int(width * aspect))
+                vc.set_size_request(-1, int(width * aspect))      # a thumbnail never collapses to a thin strip
         return GLib.SOURCE_CONTINUE
     scrolled.add_tick_callback(tick)
 

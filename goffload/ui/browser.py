@@ -313,6 +313,7 @@ class CardBrowser(Adw.Window):
         pic = Gtk.Picture(content_fit=Gtk.ContentFit.COVER, can_shrink=True)
         vc = Adw.Clamp(orientation=Gtk.Orientation.VERTICAL, maximum_size=TILE_H, tightening_threshold=TILE_H)
         hc = Adw.Clamp(orientation=Gtk.Orientation.HORIZONTAL, maximum_size=TILE_W, tightening_threshold=TILE_W)
+        vc.set_size_request(-1, TILE_H)
         vc.set_child(pic)
         hc.set_child(vc)
         frame.set_child(hc)

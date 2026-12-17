@@ -190,3 +190,49 @@ def test_light_or_dark_is_read_from_the_generated_gtk_colours():
     assert theme.gtk_wants_dark("", "[Settings]\ngtk-application-prefer-dark-theme=1\n") is True
     assert theme.gtk_wants_dark("", "") is None
     assert theme.gtk_wants_dark("@define-color window_bg_color nonsense;", "") is None
+
+
+def test_inir_palette_becomes_libadwaita_colours(tmp_path, monkeypatch):
+    import json
+    from goffload import theme
+    f = tmp_path / "colors.json"
+    f.write_text(json.dumps({"primary": "#a8c7fa", "on_primary": "#062e6f", "surface": "#111318",
+                             "on_surface": "#e2e2e9", "surface_container_low": "#191c20",
+                             "surface_container": "#1d2024", "surface_container_high": "#282a2f",
+                             "error": "#ffb4ab", "outline": "#8e9099"}))
+    p = theme.read_palette(f)
+    css = theme.palette_css(p)
+    assert "@define-color accent_bg_color #a8c7fa;" in css
+    assert "@define-color window_bg_color #111318;" in css
+    assert "@define-color card_bg_color #282a2f;" in css
+    assert theme.palette_is_dark(p) is True
+    monkeypatch.setenv("GOFFLOAD_PALETTE", str(f))
+    monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "nocfg"))
+    monkeypatch.setenv("XDG_STATE_HOME", str(tmp_path / "nostate"))
+    monkeypatch.delenv("GOFFLOAD_THEME_CSS", raising=False)
+    css2, path = theme.load_css()
+    assert path == f and "window_bg_color" in css2
+    # your own stylesheet still wins over the generated palette
+    own = tmp_path / "own.css"
+    own.write_text("@define-color accent_bg_color #ff0000;")
+    monkeypatch.setenv("GOFFLOAD_THEME_CSS", str(own))
+    assert theme.load_css()[1] == own
+
+
+def test_palette_edge_cases(tmp_path):
+    import json
+    from goffload import theme
+    f = tmp_path / "c.json"
+    f.write_text(json.dumps({"dark": {"primary": "#112233", "on_primary": "#ffffff", "surface": "#101010",
+                                     "on_surface": "#eeeeee"},
+                             "light": {"primary": "#445566", "on_primary": "#ffffff", "surface": "#fafafa",
+                                       "on_surface": "#111111"}}))
+    assert theme.read_palette(f)["surface"] == "#101010"
+    assert theme.read_palette(f, prefer_dark=False)["surface"] == "#fafafa"
+    assert theme.palette_is_dark(theme.read_palette(f, prefer_dark=False)) is False
+    f.write_text("not json")
+    assert theme.read_palette(f) == {}
+    assert theme.palette_css({}) is None
+    assert theme.palette_css({"primary": "#ffffff"}) is None
+    f.write_text(json.dumps({"primary": "nope", "surface": "#000000", "on_surface": "#ffffff"}))
+    assert theme.palette_css(theme.read_palette(f)) is None
