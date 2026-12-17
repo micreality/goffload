@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "goffload"
-version = "0.1.0"
+version = "0.1.1"
 description = "GoPro offload, library, bookmarks and backup for Linux (GTK4 + libadwaita)"
 readme = "README.md"
 requires-python = ">=3.10"

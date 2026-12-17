@@ -16,6 +16,7 @@ gi.require_version("Gdk", "4.0")
 from gi.repository import Adw, Gdk, Gio, GLib, Gtk, Pango  # noqa: E402
 
 from .. import theme  # noqa: E402
+from .. import __version__  # noqa: E402
 from .. import system  # noqa: E402
 from .. import update  # noqa: E402
 from ..autopull import mount_now  # noqa: E402
@@ -590,7 +591,7 @@ class SettingsPage(Adw.PreferencesPage):
         gc.add(self.cam)
 
         gu = Adw.PreferencesGroup(title="Updates",
-                                  description="Updates come from GitHub. The app only looks when it opens and asks before installing.")
+                                  description=f"Version {__version__}. Updates come from GitHub. The app only looks when it opens and asks before installing.")
         self.add(gu)
         ur = Adw.SwitchRow(title="Check for updates when the app opens", active=cfg.check_updates)
         ur.connect("notify::active", lambda r, _p: self._set("check_updates", r.get_active()))

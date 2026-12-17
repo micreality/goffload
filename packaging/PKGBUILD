@@ -1,7 +1,7 @@
 # Maintainer: you <you@example.com>
 # Edit `url`/`source` to point at YOUR repository, then: makepkg -si
 pkgname=goffload
-pkgver=0.1.0
+pkgver=0.1.1
 pkgrel=1
 pkgdesc='GoPro offload, library, bookmarks and backup (GTK4 + libadwaita)'
 arch=('any')
