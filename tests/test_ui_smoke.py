@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """Runs tests/gtk_smoke.py (the real GTK4 app, headless). Skipped where GTK4/Xvfb are missing."""
 import shutil
 import subprocess

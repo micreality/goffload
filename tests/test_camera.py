@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """The camera-over-network source, against a fake camera that speaks the Open GoPro HTTP API."""
 from __future__ import annotations
 

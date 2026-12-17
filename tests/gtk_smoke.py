@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """Drives the real GTK4 app headlessly. Run with the *system* Python (it owns PyGObject):
 
     xvfb-run -a env GSK_RENDERER=cairo /usr/bin/python3 tests/gtk_smoke.py OUTDIR

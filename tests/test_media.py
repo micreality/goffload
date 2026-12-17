@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 import struct
 import subprocess
 from pathlib import Path

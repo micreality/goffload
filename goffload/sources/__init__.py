@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """Source plug-in registry. Add a new way of reaching footage (MTP, camera over
 Wi-Fi, wired USB...) by writing a Source subclass and registering a provider."""
 from __future__ import annotations

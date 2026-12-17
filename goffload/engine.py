@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """Offload engine: plan -> parallel verified copy -> catalog -> delete review.
 
 Nothing here knows about GTK or about where files come from; it only talks to

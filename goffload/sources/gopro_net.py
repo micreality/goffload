@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """A GoPro reached over the network through the Open GoPro HTTP API.
 
 Two ways to get there, and neither needs the laptop to leave your home Wi-Fi:

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """Theme integration, kept free of GTK imports so it can be unit tested.
 
 The app is built only from libadwaita style classes and named colours, so it

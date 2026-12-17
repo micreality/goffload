@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """In-app player with bookmarks, ratings, tags, notes and lossless range export.
 
 Playback uses GTK's built-in media widget (GStreamer). It is the dependable

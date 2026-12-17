@@ -1,39 +1,41 @@
-# Desktop notes (Niri / iNiR, and other setups)
+# Notes for Niri, iNiR and other desktops
 
-The app is plain GTK4 + libadwaita, so it runs on any Wayland or X11 desktop. Nothing here is required.
+The app is plain GTK4 and libadwaita, so it runs on any Wayland or X11 desktop. None of this is required reading.
 
-## Auto-detect, pop-up and background service
+## Noticing cards and the pop-up
 
-The installer turns on a small background service (`goffload-watch`, a systemd *user* service). When a
-card is plugged in it sends a notification and opens the app so you can look at what is on the card.
-**Nothing is copied until you choose.** Change this in the app: **Settings → When a card is plugged in**
-(show me what is on it / import everything / do nothing) and **Watch for cards in the background**.
+The installer turns on a small user service called `goffload-watch`. When a card goes in, it sends a notification and
+opens the app so you can look through what's on it. Nothing is copied until you choose. You can change this under
+Settings, in "When a card is plugged in", and you can switch the background watching off there too.
 
 The service needs two things from your session:
-* a running notification daemon (iNiR's shell provides one; any freedesktop-compatible daemon works), and
-* the graphical session's environment (`WAYLAND_DISPLAY`) imported into systemd's user manager so the
-  pop-up can open the window. Most Niri/iNiR setups launched through a session manager do this. If the
-  notification appears but the window does not open, just click **GoPro Offload** in your launcher.
+
+- A notification daemon. iNiR has one, and any freedesktop-compatible one works.
+- Your display settings (`WAYLAND_DISPLAY`) passed to systemd's user manager, so the pop-up can open a window. Most
+  Niri setups started through a session manager do this already. If you get the notification but no window, click
+  GoPro Offload in your launcher.
 
 ## Mounting the card
 
-goffload does not need your file manager. If nothing else has mounted the card, it asks `udisks2` to
-mount a freshly inserted FAT/exFAT card, and it looks for cards wherever they get mounted (not only under
-`/run/media`). If a card is plugged in but not listed, open the Import tab and press **Card not showing up?**:
-it lists the drives the computer sees and says exactly what is wrong, and **Mount the card** mounts it for you and shows the real error if that fails (not detected, not mounted,
-unreadable filesystem, no GoPro folder on it).
+The app doesn't depend on your file manager. If nothing has mounted a new FAT or exFAT card, it asks `udisks2` to do it,
+and it looks for cards wherever they end up mounted, not only under `/run/media`.
 
-## The password prompt for "Install"
+If a card is plugged in but doesn't appear, go to the Import tab and press "Card or camera not showing up?". It lists
+the drives the computer can see and says what's wrong (not detected, not mounted, unreadable filesystem, no GoPro
+folder). The Mount the card button tries to mount it and shows the real error if that fails.
 
-The **Install** button uses `pkexec`, which needs a polkit authentication agent running in your session.
-Many standalone Wayland setups do not start one. If none is running the app says so and shows the single
-command to run instead (`sudo pacman -S --needed ...`).
+## The password prompt for Install
+
+The Install button uses `pkexec`, which needs a polkit agent running in your session. Plenty of standalone Wayland
+setups don't start one. If there isn't one, the app tells you and shows the command to run yourself
+(`sudo pacman -S --needed ...`).
 
 ## Windows under Niri
 
-The card browser, "Clear the card" list, diagnostics, photo preview and player are ordinary top-level windows
-(no parent, not modal), so Niri tiles them like any other app. If your setup floats them instead, force tiling
-(iNiR may manage its own config, so check where user rules belong, usually `~/.config/niri/config.kdl`):
+The card browser, the clear-the-card list, the photo preview, the player and the diagnostics window are all normal
+top-level windows. They have no parent and aren't modal, so Niri tiles them like any other app. If yours float
+instead, add a rule. iNiR may manage its own Niri config, so check where your own rules belong. Usually it's
+`~/.config/niri/config.kdl`:
 
 ```kdl
 window-rule {
@@ -42,12 +44,16 @@ window-rule {
 }
 ```
 
-Use `open-floating true` instead if you would rather they float.
+Use `open-floating true` if you'd rather they float.
 
 ## Colours
 
-The app is GTK4 + libadwaita, which reads `~/.config/gtk-4.0/gtk.css`. iNiR writes that file from your wallpaper
-colours, so the app matches your desktop with no setup. If the desktop does not announce light/dark itself, the
-app works it out from that file's window background (or `settings.ini`). `goffload doctor` shows whether the
-file was found. On Caelestia, **Settings → Appearance** installs a colour template; that row is hidden
-elsewhere. A stylesheet at `~/.config/goffload/theme.css` works as a manual override.
+iNiR writes your wallpaper's colours to `~/.local/state/quickshell/user/generated/colors.json`. The app reads that file
+and builds its window, header, card and accent colours from it. It reloads whenever the file changes, so a new
+wallpaper changes the app too, and it switches between light and dark to match.
+
+If that file isn't there, the app falls back to `~/.config/gtk-4.0/gtk.css`, which libadwaita reads on its own. Failing
+that, it uses your GTK theme. `goffload doctor` shows which one it found.
+
+To override everything, put your own stylesheet at `~/.config/goffload/theme.css`. On Caelestia, Settings, then
+Appearance, can install a colour template. That row is hidden on other setups.

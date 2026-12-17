@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """Desktop notifications through notify-send (works with mako, dunst, swaync and
 the Quickshell notification server, since they all speak the freedesktop
 notification protocol). Missing notify-send never breaks an offload."""

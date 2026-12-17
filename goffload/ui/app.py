@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """GTK4 + libadwaita application window."""
 from __future__ import annotations
 

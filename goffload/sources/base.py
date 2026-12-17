@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """The source interface. SD cards, MTP cameras, cameras on the network and so
 on all implement `Source`; the engine and UI only ever see this interface."""
 from __future__ import annotations

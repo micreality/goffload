@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """Library view: folders (all / days / shoots) on the left, thumbnail grid on the right."""
 from __future__ import annotations
 

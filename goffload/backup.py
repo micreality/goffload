@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """Copy the library (and, optionally, the catalog and settings) to somewhere else:
 Google Drive or any other cloud through rclone, or a NAS / external drive as a
 plain folder.

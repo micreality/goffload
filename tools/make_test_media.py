@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """Make a fake GoPro card full of original test footage, using only ffmpeg's built-in generators.
 
 Nothing is downloaded and nothing is copyrighted: every picture is computed. Used for screenshots and demos.

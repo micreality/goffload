@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """A GoPro card (or any folder holding DCIM/1xxGOPRO) that is mounted as a
 normal directory - the SD reader, microSD expansion card or USB dongle case."""
 from __future__ import annotations

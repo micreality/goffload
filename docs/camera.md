@@ -1,27 +1,33 @@
 # Importing straight from the camera
 
-Plug the HERO13 into the laptop with a **USB-C cable** and switch it on. It shows up on the **Import** tab next to
-any memory card, and works the same way: preview first, tick what you want, press Import. Your Wi-Fi stays
-connected to the internet the whole time, because the camera talks over the cable.
+Plug a HERO13 into the laptop with a USB-C cable and switch it on. It shows up on the Import tab next to any memory
+card and works the same way: look through it, tick what you want, press Import. Your Wi-Fi stays connected the whole
+time, because the camera talks over the cable.
 
-How it works: the camera appears to the computer as a small network adapter and answers at `172.2X.1YZ.51`
-(port 8080) using GoPro's published Open GoPro HTTP API. goffload finds that address by itself. For a camera that
-has an address of its own (its own Wi-Fi is `10.5.5.9`), type it into **Settings → Cameras**.
+When you plug it in, the camera looks like a small network adapter to the computer. It answers at an address like
+`172.2X.1YZ.51` on port 8080 and speaks GoPro's published Open GoPro HTTP API. The app finds that address itself.
+If your camera has an address of its own (its own Wi-Fi is `10.5.5.9`), type it into Settings, under Cameras.
 
-## What it does and does not do
-* Lists photos and videos, shows the camera's own thumbnails, plays clips from the camera, and imports with the
-  same checksum verification as a card.
-* If the connection drops mid-file it reconnects and carries on from the same byte.
-* It **never deletes anything from the camera**, and the "Clear card" button does not appear for cameras.
-* Camera settings (resolution, etc.) are not built yet.
+## What it does
 
-## Not verified on a real camera
-This was written against GoPro's documentation and tested against a stand-in camera that behaves the same way.
-The first time on your HERO13, if the camera does not appear:
-1. Make sure it is switched on and awake.
-2. Try another cable or port (some cables only charge).
-3. Open **Card or camera not showing up?** on the Import tab, press *Copy this report* and send it.
+- Lists photos and videos, shows the camera's thumbnails, and plays clips straight from the camera.
+- Imports with the same checksum verification as a card.
+- If the connection drops in the middle of a file, it reconnects and continues from the same byte.
+- It never deletes anything from the camera, and the Clear card button doesn't appear for cameras.
 
-## Wi-Fi without losing internet
-A camera can join your **home** Wi-Fi ("Camera on the Home Network"), so the laptop keeps its connection. Setting that up
-needs a one-time Bluetooth pairing that is not built yet. Until then, USB-C gives you the same result with a cable.
+Camera settings (resolution and so on) aren't built yet.
+
+## Not tested on a real camera
+
+This was written from GoPro's documentation and tested against a stand-in that behaves the same way. If the camera
+doesn't show up on your HERO13:
+
+1. Make sure it's switched on and awake.
+2. Try a different cable or port. Some cables only charge.
+3. Open "Card or camera not showing up?" on the Import tab, press Copy this report, and send it along.
+
+## Wi-Fi without losing your internet
+
+A camera can join your home Wi-Fi ("Camera on the Home Network"), which would let the laptop keep its connection while
+importing wirelessly. Setting that up needs a one-time Bluetooth pairing, and that isn't built. Until it is, USB-C gives
+you the same result with a cable.

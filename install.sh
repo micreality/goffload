@@ -1,4 +1,6 @@
 #!/usr/bin/env bash
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 # One-step installer for GoPro Offload. Safe to run again to upgrade.
 #
 #   ./install.sh               install everything, turn on the card watcher, open the app

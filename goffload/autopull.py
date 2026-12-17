@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """Headless "card appeared -> import it" job used by the background service,
 plus the watcher that notices cards being inserted."""
 from __future__ import annotations

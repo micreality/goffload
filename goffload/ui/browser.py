@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """Look before you import: browse what is on the card, play it from the card,
 tick what you want, and only then copy. Nothing is copied or changed until you
 press Import."""

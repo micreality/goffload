@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """Paths and user settings. Every location can be redirected with environment
 variables so tests never touch the real home directory."""
 from __future__ import annotations

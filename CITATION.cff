@@ -1,0 +1,9 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "GoPro Offload"
+type: software
+authors:
+  - alias: "micreality"
+repository-code: "https://github.com/micreality/goffload"
+license: MIT
+date-released: "2026-12-17"

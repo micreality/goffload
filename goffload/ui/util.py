@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """Small helpers shared by the GTK views (no widgets here)."""
 from __future__ import annotations
 

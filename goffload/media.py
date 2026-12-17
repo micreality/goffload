@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """Media facts and thumbnails: ffprobe metadata, cached thumbnails (the camera's
 own .THM when present, an FFmpeg frame otherwise) and the camera's HiLight tags."""
 from __future__ import annotations

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """Guards against writing into an *unmounted* network share.
 
 If /mnt/nas is not mounted, /mnt/nas/GoPro would happily be created on the local

@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """A stand-in for a GoPro's HTTP server (Open GoPro API), for tests. It can also misbehave:
 drop the connection part-way through a download, or ignore Range requests."""
 from __future__ import annotations

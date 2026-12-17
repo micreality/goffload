@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """Post-import "what do you want to delete from the card?" dialog.
 
 Safety rules (enforced by the engine, mirrored in the UI):

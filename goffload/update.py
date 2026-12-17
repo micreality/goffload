@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """Update from GitHub: look for new versions, and install one when the user asks.
 
 Nothing here runs on its own beyond a quiet *check*. Installing is always a button press, never while an

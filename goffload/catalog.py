@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """SQLite catalog of everything imported.
 
 Design notes (so cross-machine sync can be added without a rewrite):

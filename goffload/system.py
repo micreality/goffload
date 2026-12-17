@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """Everything the app does to the system on your behalf, so you never have to
 open a terminal: install missing packages, switch the background service,
 sign in to Google Drive, install the Caelestia colour template.

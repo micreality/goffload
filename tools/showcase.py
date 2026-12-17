@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """Take the README screenshots: runs the real app headlessly against a fake card of generated test footage.
 
     xvfb-run -a -s "-screen 0 1400x900x24" env GSK_RENDERER=cairo GDK_BACKEND=x11 NO_AT_BRIDGE=1 \

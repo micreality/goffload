@@ -4,8 +4,9 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "goffload"
-version = "0.1.2"
-description = "GoPro offload, library, bookmarks and backup for Linux (GTK4 + libadwaita)"
+version = "0.1.3"
+description = "Import GoPro footage on Linux, keep a library of it, and back it up"
+authors = [{ name = "micreality" }]
 readme = "README.md"
 requires-python = ">=3.10"
 license = { text = "MIT" }
@@ -13,6 +14,10 @@ dependencies = []            # PyGObject comes from your distro (python-gobject)
 
 [project.optional-dependencies]
 test = ["pytest"]
+
+[project.urls]
+Homepage = "https://github.com/micreality/goffload"
+Issues = "https://github.com/micreality/goffload/issues"
 
 [project.scripts]
 goffload = "goffload.cli:main"

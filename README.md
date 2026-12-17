@@ -1,132 +1,36 @@
 # GoPro Offload
 
-Look through a GoPro card, import only what you want, then organise, bookmark and back up the footage.
-Linux, GTK4 + libadwaita; developed for Arch with Niri/iNiR but it runs on any desktop. After the one-time
-install **everything is done with buttons**; there is nothing to type.
+A Linux app for getting footage off a GoPro. Plug in the card (or the camera), look through what's on it, pick what
+you want, and import it. It keeps a library of everything you've imported, with bookmarks, ratings and tags, and can
+back it all up to a NAS or Google Drive.
+
+It's built with GTK4 and libadwaita, mostly tested on Arch with Niri and iNiR, and should run on any desktop. After
+the install you never need the terminal.
+
+I wrote it because I wanted two rules that most import tools don't follow:
+
+- Nothing gets copied until you say so.
+- Nothing gets deleted from the card unless you pick it yourself, after the copy has been checked.
 
 ## Screenshots
 
-Taken from the real app against a fake card of generated test footage (`tools/make_test_media.py`, so no copyrighted
-clips). The colours are a *sample* iNiR palette; on your desktop the app uses your own wallpaper colours.
-Regenerate them with `tools/showcase.py`.
+These are from the real app, running against a fake card of generated test footage (see `tools/make_test_media.py`).
+The colours are a sample palette. On your desktop the app uses the colours from your own wallpaper.
 
 | | |
 |---|---|
 | ![Import](docs/screenshots/01-import.png) | ![Card browser](docs/screenshots/02-card-browser.png) |
-| **Plug in a card:** nothing is copied until you choose. | **Look through the card first:** tick what you want, sort, preview. |
+| Plug in a card and nothing is copied yet. | Look through the card, tick what you want, sort it. |
 | ![Photo preview](docs/screenshots/03-photo-preview.png) | ![Clear the card](docs/screenshots/04-clear-card.png) |
-| **Preview** photos and videos straight from the card. | **Clear the card:** only verified copies can be picked; never automatic. |
+| Preview photos and videos straight from the card. | Pick what to delete after the import. Only checked copies can be chosen. |
 | ![Library](docs/screenshots/05-library.png) | ![Backup](docs/screenshots/07-backup.png) |
-| **Library** with shoots, days, ratings and tags. | **Backup** to a NAS or Google Drive (copy only). |
+| The library, grouped by shoot and by day. | Backups to a NAS or Google Drive. They only copy. |
 | ![Settings](docs/screenshots/08-settings.png) | ![Narrow window](docs/screenshots/10-narrow-library.png) |
-| **Settings.** | **Small windows** switch to a bottom tab bar. |
+| Settings. | In a narrow window the tabs move to the bottom. |
 
-## Install: one line, once
+## Install
 
-Open a terminal (the only time you need one) and paste this. It assumes the download is in `~/Downloads`:
-
-```fish
-tar xzf ~/Downloads/goffload.tar.gz -C ~ && ~/goffload/install.sh
-```
-
-It installs any missing packages (asks for your password once), installs the app, turns on the
-background card watcher, adds **GoPro Offload** to your launcher, and opens it. Re-run the same line to upgrade.
-To remove: `~/goffload/install.sh --remove` (your footage, notes and settings are kept).
-
-## Using it (all clicks)
-
-| I want to... | Do this |
-|---|---|
-| Look at a card before importing | Plug it in. You get a notification and the app opens showing **everything on the card as thumbnails**. Press ▶ on a clip to play it straight from the card. **Nothing is copied yet.** |
-| Import only some of it | Click clips to tick them (or *Select all*), then **Import N selected**. Only those recordings are copied. |
-| Import the whole card | **Import** tab → *Import everything*. |
-| Import from the camera itself | Connect it by USB-C and switch it on. It appears on the **Import** tab like a card. See [docs/camera.md](docs/camera.md). |
-| Sort the recordings | Top right of the preview window: date, name, size, type, or not imported first. Your choice is remembered. |
-| Find my footage | It is saved in **Desktop → GoPro Footage** by default (change it in Settings → *Library folder*, or use the Desktop / Videos / Documents buttons). The folder icon opens it. |
-| Keep importing while doing something else | Importing runs in the background. The preview window closes when you press Import, progress shows on the Import tab, and closing the main window only hides it until the copy finishes. |
-| Free up the card | After an import the **Clear card** list opens. Tick the recordings to delete, confirm. Only copied-and-verified recordings can be ticked; nothing is ticked for you. |
-| Browse, rate, tag, bookmark | **Library** tab. Click a recording. In the player: `B` bookmark, `R` mark a range, stars, tags, notes. |
-| Change what happens on plug-in | **Settings → When a card is plugged in**: show me what is on it (default) / import everything automatically / do nothing. |
-| Card not showing up | **Import** tab → *Card not showing up?* explains what the computer and the app can see, and has a *Copy this report* button. |
-| Install anything missing | A banner appears at the top; click **Install**. (**Settings → System check** shows the details.) |
-| Back up to a NAS or external drive | **Backup** → *Choose folder…* then *Back up now*. Network shares are detected: if the share is not connected, backups wait instead of filling your disk. |
-| Back up to Google Drive | **Backup** → *Sign in…*. Your browser opens to sign in. The app can only see files it uploads itself. |
-| Match Caelestia colours (Caelestia only) | **Settings → Appearance** → *Set up*. The row only shows if you use Caelestia. |
-| Change where footage is stored | **Settings** → *Library folder* (the folder button). A NAS folder works too. |
-| Restore after reinstalling Arch | Reinstall with the line above, copy your footage back, then **Backup** → *Choose backup…* and pick your backup folder. Ratings, tags, bookmarks and settings come back. |
-| Get the app onto GitHub | See below (one-time, terminal). |
-
-## What it does
-
-* **Safe copying:** parallel, SHA-256 verified, written as `.part` and renamed only when complete.
-  Interrupting is harmless; importing again finishes what is left. Already-imported files are skipped.
-* **Nothing is copied or deleted without your say-so** (by default). Backups only copy; they never delete at the destination.
-* **Library:** folders by day and by shoot/trip, thumbnails, chapters grouped into one recording,
-  ratings, tags, notes, search, and the camera's own HiLight tags imported as bookmarks.
-* **Player:** bookmarks, in/out ranges, lossless range export. Keys: `B` bookmark · `R` range ·
-  `Space` play/pause · `←/→` ±5 s · `,` `.` single frame.
-* **Plug-in sources:** the card/reader path is built; MTP, camera over Wi-Fi and wired USB slot in as new
-  `Source` classes (see `goffload/sources/`).
-
-## Put it on GitHub (so the app survives reinstalling Arch)
-
-```fish
-cd ~/goffload
-git init -b main
-git add -A
-git commit -m "GoPro Offload"
-gh repo create goffload --private --source=. --push
-```
-
-(No `gh`? Create an empty repo on github.com, then `git remote add origin git@github.com:YOU/goffload.git && git push -u origin main`.)
-GitHub holds the **app**. Your footage and notes are backed up through the Backup tab.
-
-## NAS notes
-
-* Use **Backup → Choose folder…** on the mounted share. For automatic mounting, an `/etc/fstab` line like
-  `//nas.local/video /mnt/nas cifs credentials=/etc/nas.cred,uid=1000,gid=1000,noauto,x-systemd.automount,_netdev 0 0`
-  mounts it when first used.
-* You can also make the NAS the library itself (Settings → Library folder). Gigabit is roughly 100 MB/s, so many
-  people import locally and let *Run backups after each import* copy to the NAS.
-
-## Optional command line
-
-Everything above is also available as `goffload <command>` (needs `~/.local/bin` on your PATH):
-`gui`, `watch`, `devices`, `pull [path]`, `backup [name]`, `backup-add`, `state-export`, `state-import`,
-`theme-install`, `doctor`. `goffload doctor` prints a dependency report.
-Notes on Niri/iNiR, mounting, notifications and the password prompt: [docs/desktop.md](docs/desktop.md).
-
-## Status: what is tested and what is not
-
-Tested automatically (`pytest`: 99 tests, one of which drives the real GTK4 window headlessly through 60+ checks): importing,
-verification, cancel/resume, corruption detection, preview-before-import and selective import, delete-review safety, catalog, thumbnails, metadata,
-range export, bookmarks, backups (rsync, pure-Python fallback), unmounted-NAS protection, restore, installer,
-and every button above against stand-ins for `pacman`, `pkexec`, `systemctl` and `rclone`.
-
-**Not verified on real hardware**, because it was built without access to a GoPro, a real card reader, iNiR/Niri
-or Google Drive. Expect to report small issues here:
-
-* **Card detection on your machine.** The first version did not find your card and I never saw why. Detection now
-  looks at every mounted FAT/exFAT volume, not just the usual folders, and *Card not showing up?* explains
-  failures, but it is untested against your reader.
-
-* The password prompt for *Install* uses `pkexec`, which needs a polkit authentication agent running in your
-  session. If none is running the app tells you and shows the one command to run instead.
-* Google Drive sign-in (rclone opens your browser) and real uploads.
-* HERO13 HiLight-tag import, and smooth 5.3K HEVC playback (GTK's GStreamer widget; a libmpv player is the planned upgrade).
-* The pop-up opening the window from the background service (depends on your session's environment; see docs/desktop.md).
-
-**Not built yet** (the design leaves room): camera over Wi-Fi / wired USB / MTP, camera settings control
-(Open GoPro API), the Mac app with catalog sync, proxies.
-
-## Development
-
-```fish
-python -m venv --system-site-packages .venv && .venv/bin/pip install -e '.[test]'
-.venv/bin/pytest -q
-```
-
-## Install and update from GitHub
+You need an Arch-based system. The installer asks for your password once if it has to install packages.
 
 ```bash
 sudo pacman -S --needed git
@@ -134,9 +38,112 @@ git clone https://github.com/micreality/goffload.git ~/goffload
 ~/goffload/install.sh
 ```
 
-The app looks for a newer version on GitHub when it opens (at most every six hours) and shows an **Update now**
-bar. Nothing is installed without your click, and never while an import is running. **Settings -> Updates** turns
-the check off or runs it now. From a terminal: `goffload update --check` or `goffload update`.
-Updating only fast-forwards the folder you cloned; if you edited files in it, it leaves them alone.
+That installs the app, adds GoPro Offload to your launcher, turns on a small background service that notices cards,
+and opens the app.
 
-To remove it: `~/goffload/install.sh --remove` (your footage, catalog and settings are kept).
+To update, open the app. It checks GitHub when it starts (at most once every six hours) and shows an Update now bar
+if there's something new. It never installs anything on its own, and never while an import is running. You can turn
+the check off in Settings, under Updates. From a terminal, `goffload update` does the same thing.
+
+To remove it, run `~/goffload/install.sh --remove`. Your footage, library and settings stay where they are.
+
+## Using it
+
+**Looking at a card.** Plug it in. A notification appears and the app opens with thumbnails of everything on the
+card. Click a clip's play button to watch it from the card. Nothing has been copied at this point.
+
+**Importing.** Click clips to tick them, or use Select all, then press Import. The window closes and the copy runs in
+the background. You can keep using the app, and closing the main window just hides it until the copy is done. To
+import the whole card without looking, use Import everything on the Import tab.
+
+**Sorting.** The sort menu in the card window covers date, name, size, type, and "not imported yet". The app
+remembers your choice.
+
+**Where footage goes.** By default into `GoPro Footage` on your Desktop. You can change it in Settings, and a folder on
+a NAS works too.
+
+**Clearing the card.** After an import a list opens showing the recordings that were copied and verified. You tick the
+ones to delete and confirm. Nothing is ticked for you, and the app never deletes by itself.
+
+**The library.** Footage is grouped by day and by shoot. Open a clip to play it. Press B to drop a bookmark, R to mark a
+range, and use the side panel for stars, tags and notes. The camera's own HiLight tags show up as bookmarks.
+
+**When a card is plugged in.** Settings lets you choose between showing you what's on it (the default), importing
+everything automatically, or doing nothing.
+
+**Cameras.** Connect a HERO13 with a USB-C cable and switch it on. It shows up on the Import tab like a card. More in
+[docs/camera.md](docs/camera.md). The app never deletes anything from a camera.
+
+**Backups.** On the Backup tab, pick a folder (a NAS or an external drive) or sign in to Google Drive, then press Back up
+now. Backups only ever copy files. If a network share isn't connected, the backup waits instead of writing into an
+empty folder on your own disk. With Google Drive the app can only see files that it uploaded itself.
+
+**If a card doesn't show up.** On the Import tab, press "Card or camera not showing up?" It shows what the computer can
+see and has a button to mount the card.
+
+**After reinstalling your system.** Install the app again, copy your footage back, then use Backup, Choose backup, and
+pick your backup folder. Ratings, tags, bookmarks and settings come back with it.
+
+## How the copying works
+
+Files are copied in parallel, checked against a SHA-256 hash, and written as `.part` files that only get their real
+name once they're complete. If you pull the card or lose power halfway, importing again picks up where it stopped.
+Files you've already imported are skipped.
+
+The player supports bookmarks, in/out ranges and lossless export of a range. Keys: Space plays and pauses, the arrow
+keys skip five seconds, and comma and period step one frame.
+
+New ways to get footage can be added as `Source` classes in `goffload/sources/`. Cards and USB cameras are done.
+Wi-Fi and MTP are not.
+
+## What's been tested
+
+There's a pytest suite covering importing, verification, resuming, corrupted files, selective import, the delete list,
+the catalog, thumbnails, bookmarks, backups, restoring, the installer and the updater. One of the tests opens the real
+GTK window with no screen attached and clicks through it.
+
+What hasn't been tried on real hardware, because the app was developed without a GoPro or Niri on hand:
+
+- Card detection on a real card reader. An early version didn't find a card on the author's laptop, and detection
+  was rewritten afterwards, but it hasn't been confirmed there yet.
+- The password prompt for the Install button. It needs a polkit agent running in your session. If there isn't one, the
+  app shows the command to run instead.
+- The USB camera connection. It's been tested against a stand-in that imitates the camera, not a real one.
+- Google Drive sign-in and real uploads.
+- HiLight tags from a HERO13, and smooth playback of 5.3K HEVC video.
+- The notification opening the window from the background service. It depends on how your session starts.
+
+Not built yet: camera settings control, copying over the camera's Wi-Fi, MTP, and a Mac version.
+
+## Notes for Niri and iNiR
+
+Details are in [docs/desktop.md](docs/desktop.md): window rules, colours, mounting and notifications.
+
+## Command line
+
+Everything is available from the app, but there's also a `goffload` command (add `~/.local/bin` to your PATH):
+`gui`, `watch`, `devices`, `pull`, `backup`, `update`, `doctor` and a few more. `goffload doctor` prints a report of what
+the app can see, which is the first thing to send if you report a problem.
+
+## Development
+
+```bash
+python -m venv --system-site-packages .venv
+.venv/bin/pip install -e '.[test]'
+.venv/bin/pytest -q
+```
+
+Screenshots can be regenerated with `tools/showcase.py`.
+
+## License and credit
+
+Copyright (c) 2026 micreality. Released under the MIT License, see [LICENSE](LICENSE).
+
+You can use, change and share this freely, including in your own projects. The one condition is that you keep the
+copyright notice and the license text with any copy or substantial part of the code. If you fork it, please say where
+it came from.
+
+This is an independent project. It isn't made by, or connected to, GoPro, Inc. GoPro, HERO and HiLight are
+trademarks of their owner. The camera support is written against GoPro's public Open GoPro documentation.
+
+It relies on a lot of other people's work: GTK, libadwaita, PyGObject, FFmpeg, rsync, rclone and udisks2.

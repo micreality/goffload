@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """Every pop-up in the app is an ordinary top-level window, never an overlay or a child of the main window.
 
 A tiling compositor (Niri, Hyprland, Sway) tiles an ordinary window like any other app window. A window that

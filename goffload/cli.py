@@ -1,3 +1,5 @@
+# SPDX-License-Identifier: MIT
+# Copyright (c) 2026 micreality
 """Command line: `goffload` opens the app; the other subcommands are the
 background service, one-off pulls, backups and diagnostics."""
 from __future__ import annotations
