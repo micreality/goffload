@@ -120,6 +120,11 @@ if rv:
     rv.set_default_size(720, 700)
     pump(timeout=1.5)
     shot(rv, "04-clear-card")
+    for chk, c in rv.rows[:2]:
+        chk.set_active(True)
+    rv._confirm(None)
+    pump(timeout=1.5)
+    shot(rv, "04b-delete-prompt")
     rv.force_close()
 pump(timeout=0.5)
 

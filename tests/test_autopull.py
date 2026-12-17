@@ -92,7 +92,7 @@ def test_delete_review_works_later_from_catalog(card, cfg, catalog):
     cands = delete_candidates_from_catalog(src, catalog)    # "later, in the app"
     assert cands and all(c.verified for c in cands)
     keep = [c for c in cands if c.recording != "GX0002"]
-    deleted, errors = delete_from_source(src, [c for c in cands if c.recording == "GX0002"])
+    deleted, errors = delete_from_source(src, [c for c in cands if c.recording == "GX0002"], confirmed=True)
     assert deleted == 1 and not errors
     assert (card / "DCIM/100GOPRO/GX010001.MP4").exists() and keep
 

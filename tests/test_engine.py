@@ -195,7 +195,7 @@ def test_delete_only_selected_and_only_verified(card, cfg, catalog):
     _, _, rep = run(src, catalog, cfg)
     cands = delete_candidates(src, rep)
     chosen = [c for c in cands if c.recording == "GX0002"]
-    deleted, errors = delete_from_source(src, chosen)
+    deleted, errors = delete_from_source(src, chosen, confirmed=True)
     assert deleted == 1 and not errors
     left = {f.name for f in src.list_files(include_proxies=True)}
     assert "GX010002.MP4" not in left and "GX010001.MP4" in left and "GOPR0003.JPG" in left
@@ -209,7 +209,7 @@ def test_unverified_or_new_files_are_locked(card, cfg, catalog):
     make_card(card, {"GX010009.MP4": 1000})           # recorded after the offload
     locked = [c for c in delete_candidates(src, rep) if c.recording == "GX0009"][0]
     assert not locked.verified and "not copied" in locked.reason
-    deleted, errors = delete_from_source(src, [locked])
+    deleted, errors = delete_from_source(src, [locked], confirmed=True)
     assert deleted == 0 and errors and (card / "DCIM/100GOPRO/GX010009.MP4").exists()
 
 
@@ -238,3 +238,12 @@ def test_source_without_delete_capability_offers_nothing(card, cfg, catalog):
     src = ReadOnly(card)
     _, _, rep = run(src, catalog, cfg)
     assert delete_candidates(src, rep) == []
+
+
+def test_delete_refuses_without_confirmation(card, cfg, catalog):
+    src = MountedCardSource(card)
+    _, _, rep = run(src, catalog, cfg)
+    cands = delete_candidates(src, rep)
+    with pytest.raises(PermissionError):
+        delete_from_source(src, cands)
+    assert {f.name for f in src.list_files(include_proxies=True)} >= {"GX010001.MP4", "GX010002.MP4"}

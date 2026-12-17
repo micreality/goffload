@@ -428,8 +428,12 @@ def source_lock(source: Source):
         fh.close()   # closing releases the flock
 
 
-def delete_from_source(source: Source, candidates: list[DeleteCandidate]) -> tuple[int, list[str]]:
-    """Delete the chosen groups. Refuses any group that is not verified."""
+def delete_from_source(source: Source, candidates: list[DeleteCandidate], *,
+                       confirmed: bool = False) -> tuple[int, list[str]]:
+    """Delete the chosen groups. Refuses any group that is not verified, and refuses everything unless the caller
+    says the user has just confirmed it (confirmed=True). Nothing in the app calls this without asking first."""
+    if not confirmed:
+        raise PermissionError("Deleting from a card needs the user's confirmation first.")
     deleted, errors = 0, []
     for c in candidates:
         if not c.verified:

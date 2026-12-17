@@ -23,10 +23,12 @@ The colours are a sample palette. On your desktop the app uses the colours from 
 | Plug in a card and nothing is copied yet. | Look through the card, tick what you want, sort it. |
 | ![Photo preview](docs/screenshots/03-photo-preview.png) | ![Clear the card](docs/screenshots/04-clear-card.png) |
 | Preview photos and videos straight from the card. | Pick what to delete after the import. Only checked copies can be chosen. |
-| ![Library](docs/screenshots/05-library.png) | ![Backup](docs/screenshots/07-backup.png) |
-| The library, grouped by shoot and by day. | Backups to a NAS or Google Drive. They only copy. |
-| ![Settings](docs/screenshots/08-settings.png) | ![Narrow window](docs/screenshots/10-narrow-library.png) |
-| Settings. | In a narrow window the tabs move to the bottom. |
+| ![Delete prompt](docs/screenshots/04b-delete-prompt.png) | ![Library](docs/screenshots/05-library.png) |
+| Before anything is deleted you have to type DELETE. | The library, grouped by shoot and by day. |
+| ![Backup](docs/screenshots/07-backup.png) | ![Settings](docs/screenshots/08-settings.png) |
+| Backups to a NAS or Google Drive. They only copy. | Settings. |
+| ![Narrow window](docs/screenshots/10-narrow-library.png) | |
+| In a narrow window the tabs move to the bottom. | |
 
 ## Install
 
@@ -63,7 +65,8 @@ remembers your choice.
 a NAS works too.
 
 **Clearing the card.** After an import a list opens showing the recordings that were copied and verified. You tick the
-ones to delete and confirm. Nothing is ticked for you, and the app never deletes by itself.
+ones to delete, then a prompt lists exactly what will go and asks you to type DELETE before it unlocks. Nothing is
+ticked for you, and the app never deletes by itself.
 
 **The library.** Footage is grouped by day and by shoot. Open a clip to play it. Press B to drop a bookmark, R to mark a
 range, and use the side panel for stars, tags and notes. The camera's own HiLight tags show up as bookmarks.
