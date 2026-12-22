@@ -1,7 +1,7 @@
 # Maintainer: micreality
 # Build and install with: makepkg -si
 pkgname=goffload
-pkgver=0.1.4
+pkgver=0.1.5
 pkgrel=1
 pkgdesc='Import GoPro footage, keep a library of it, and back it up'
 arch=('any')

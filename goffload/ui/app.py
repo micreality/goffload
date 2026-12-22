@@ -598,6 +598,15 @@ class SettingsPage(Adw.PreferencesPage):
         self.cam.connect("apply", self._cameras_apply)
         gc.add(self.cam)
 
+        gs = Adw.PreferencesGroup(title="Safety")
+        self.add(gs)
+        pw = Adw.SwitchRow(title="Ask for my password before deleting from a card",
+                           subtitle="Uses the system password prompt. If your desktop has none running, switch this off "
+                                    "and you will type DELETE instead.",
+                           active=cfg.ask_password_to_delete)
+        pw.connect("notify::active", lambda r, _p: self._set("ask_password_to_delete", r.get_active()))
+        gs.add(pw)
+
         gu = Adw.PreferencesGroup(title="Updates",
                                   description=f"Version {__version__}. Updates come from GitHub. The app only looks when it opens and asks before installing.")
         self.add(gu)

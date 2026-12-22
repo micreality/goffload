@@ -85,6 +85,26 @@ def install_packages(pkgs: list[str]) -> tuple[bool, str]:
                    f"(sudo pacman -Syu), then try again.")
 
 
+# ---------------------------------------------------------------- "ask for my password" before risky actions
+def authorize(timeout: float = 300) -> tuple[str, str]:
+    """Show the system password prompt (polkit) and report what happened. Nothing privileged is run: the prompt is
+    only used as a lock. Returns (status, message) where status is "ok", "denied", "no_agent" or "missing"."""
+    if not shutil.which("pkexec"):
+        return "missing", "This computer has no password prompt (pkexec) installed."
+    try:
+        r = _run(["pkexec", "/usr/bin/true"], timeout=timeout)
+    except subprocess.TimeoutExpired:
+        return "denied", "The password prompt timed out."
+    except (OSError, subprocess.SubprocessError) as e:
+        return "missing", f"Could not show the password prompt ({e})."
+    if r.returncode == 0:
+        return "ok", ""
+    text = (r.stderr or "") + (r.stdout or "")
+    if r.returncode == 127 or "No authentication agent" in text:
+        return "no_agent", ("Your desktop has no password prompt running (a polkit agent), so nothing was deleted.")
+    return "denied", "The password was cancelled or wrong, so nothing was deleted."
+
+
 # ---------------------------------------------------------------- background service
 def _systemctl(*args: str, timeout: float = 30) -> subprocess.CompletedProcess:
     return _run(["systemctl", "--user", *args], timeout=timeout)

@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "goffload"
-version = "0.1.4"
+version = "0.1.5"
 description = "Import GoPro footage on Linux, keep a library of it, and back it up"
 authors = [{ name = "micreality" }]
 readme = "README.md"

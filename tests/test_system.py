@@ -238,3 +238,31 @@ def test_palette_edge_cases(tmp_path):
     assert theme.palette_css({"primary": "#ffffff"}) is None
     f.write_text(json.dumps({"primary": "nope", "surface": "#000000", "on_surface": "#ffffff"}))
     assert theme.palette_css(theme.read_palette(f)) is None
+
+
+def _stub_pkexec(tmp_path, monkeypatch, code, err=""):
+    b = tmp_path / "bin"
+    b.mkdir(exist_ok=True)
+    f = b / "pkexec"
+    f.write_text(f"#!/bin/sh\necho '{err}' >&2\nexit {code}\n")
+    f.chmod(0o755)
+    monkeypatch.setenv("PATH", f"{b}:/usr/bin:/bin")
+
+
+@pytest.mark.parametrize("code,err,status", [
+    (0, "", "ok"),
+    (126, "Error executing command as another user: Not authorized", "denied"),
+    (127, "Error getting authority: No authentication agent found", "no_agent"),
+])
+def test_authorize_reports_what_the_password_prompt_did(tmp_path, monkeypatch, code, err, status):
+    from goffload import system
+    _stub_pkexec(tmp_path, monkeypatch, code, err)
+    got, msg = system.authorize(timeout=10)
+    assert got == status
+    assert (msg == "") == (status == "ok")
+
+
+def test_authorize_without_pkexec(tmp_path, monkeypatch):
+    from goffload import system
+    monkeypatch.setenv("PATH", str(tmp_path))
+    assert system.authorize()[0] == "missing"

@@ -5,7 +5,8 @@
 Safety rules (enforced by the engine, mirrored in the UI):
   * only recordings whose every file was imported AND hash-verified can be ticked
   * nothing is ticked by default
-  * the final prompt lists what will go, says it cannot be undone, and only unlocks once DELETE is typed
+  * the final prompt lists what will go and says it cannot be undone
+  * then the system password prompt appears (Settings can turn that off; DELETE must be typed instead)
 """
 from __future__ import annotations
 
@@ -15,6 +16,7 @@ gi.require_version("Gtk", "4.0")
 gi.require_version("Adw", "1")
 from gi.repository import Adw, Gtk  # noqa: E402
 
+from .. import system  # noqa: E402
 from ..engine import delete_candidates_from_catalog, delete_from_source  # noqa: E402
 from .util import fmt_size, in_thread  # noqa: E402
 from .windows import ToolWindow  # noqa: E402
@@ -115,33 +117,50 @@ class ReviewDialog(ToolWindow):
         self.btn.set_sensitive(bool(sel))
 
     # ---------------------------------------------------------------- delete
+    def _use_password(self) -> bool:
+        return bool(getattr(self.window.cfg, "ask_password_to_delete", True))
+
     def _confirm(self, _btn):
         sel = self.selected()
         total = sum(c.bytes for c in sel)
         n = sum(len(c.files) for c in sel)
         names = [c.recording for c in sel]
         shown = ", ".join(names[:6]) + (f" and {len(names) - 6} more" if len(names) > 6 else "")
-        dlg = Adw.AlertDialog.new(
-            f"Delete {n} file(s) from the card?",
-            f"{shown}\n\nThis frees {fmt_size(total)} and cannot be undone. Your copies in the library are kept.\n\n"
-            f"To go ahead, type {CONFIRM_WORD} below.")
-        entry = Gtk.Entry(placeholder_text=CONFIRM_WORD, activates_default=False, halign=Gtk.Align.FILL)
-        dlg.set_extra_child(entry)
+        body = f"{shown}\n\nThis frees {fmt_size(total)} and cannot be undone. Your copies in the library are kept."
+        dlg = Adw.AlertDialog.new(f"Delete {n} file(s) from the card?", body)
         dlg.add_response("cancel", "Cancel")
-        dlg.add_response("delete", "Delete from card")
+        dlg.add_response("delete", "Continue" if self._use_password() else "Delete from card")
         dlg.set_response_appearance("delete", Adw.ResponseAppearance.DESTRUCTIVE)
-        dlg.set_response_enabled("delete", False)            # locked until the word is typed
         dlg.set_default_response("cancel")
         dlg.set_close_response("cancel")
-        entry.connect("changed", lambda e: dlg.set_response_enabled("delete", confirmation_ok(e.get_text())))
-        dlg._confirm_entry = entry
+        if self._use_password():
+            dlg.set_body(body + "\n\nYou will be asked for your password next.")
+        else:
+            dlg.set_body(body + f"\n\nTo go ahead, type {CONFIRM_WORD} below.")
+            entry = Gtk.Entry(placeholder_text=CONFIRM_WORD, activates_default=False, halign=Gtk.Align.FILL)
+            dlg.set_extra_child(entry)
+            dlg.set_response_enabled("delete", False)           # locked until the word is typed
+            entry.connect("changed", lambda e: dlg.set_response_enabled("delete", confirmation_ok(e.get_text())))
+            dlg._confirm_entry = entry
         dlg.choose(self, None, self._answered, sel)
 
     def _answered(self, dlg, result, sel):
         if dlg.choose_finish(result) != "delete":
             return
         self.btn.set_sensitive(False)
-        in_thread(lambda: delete_from_source(self.source, sel, confirmed=True), self._deleted)
+        if not self._use_password():
+            in_thread(lambda: delete_from_source(self.source, sel, confirmed=True), self._deleted)
+            return
+        self.summary.set_label("Waiting for your password...")
+
+        def after_auth(res, err):
+            status, msg = res if res else ("denied", str(err))
+            if status != "ok":
+                self._refresh()           # re-enables the button; then say why nothing happened
+                self.summary.set_label(msg + (" You can turn this check off in Settings." if status in ("no_agent", "missing") else ""))
+                return
+            in_thread(lambda: delete_from_source(self.source, sel, confirmed=True), self._deleted)
+        in_thread(system.authorize, after_auth)
 
     def _deleted(self, res, err):
         if err:

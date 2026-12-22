@@ -393,9 +393,40 @@ shot(win, "2-review")
 chosen = [(chk, c) for chk, c in rv.rows if c.recording == "GX0002"][0]
 chosen[0].set_active(True)
 check("delete button enables on selection", rv.btn.get_sensitive() and len(rv.selected()) == 1)
+# ---- password mode (the default): the system prompt is the lock
+from goffload import system  # noqa: E402
+auth_calls = []
+def fake_auth(status):
+    def f(timeout=300):
+        auth_calls.append(status)
+        return status, {"ok": "", "denied": "The password was cancelled or wrong, so nothing was deleted.",
+                        "no_agent": "Your desktop has no password prompt running (a polkit agent), so nothing was deleted."}[status]
+    return f
+check("password check is on by default", win.cfg.ask_password_to_delete is True)
+system.authorize = fake_auth("denied")      # never call the real prompt (as root it would just succeed)
+RESP[0] = "cancel"
 rv._confirm(None)
-check("confirmation dialog shown", len(dialogs) == 1 and "cannot be undone" in dialogs[0].get_body())
-dd = dialogs[0]
+RESP[0] = "delete"
+check("first dialog says a password comes next", "password" in dialogs[-1].get_body().lower() and "cannot be undone" in dialogs[-1].get_body())
+for status in ("denied", "no_agent"):
+    system.authorize = fake_auth(status)
+    rv._confirm(None)
+    pump(lambda: len(auth_calls) >= (1 if status == "denied" else 2), 5)
+    pump(timeout=0.5)
+    check(f"password {status}: nothing deleted", (d / "GX010002.MP4").exists() and not done_msgs,
+          f"left={sorted(p.name for p in d.iterdir())}")
+    check(f"password {status}: tells you why", "nothing was deleted" in rv.summary.get_label(), rv.summary.get_label())
+    chosen[0].set_active(False); chosen[0].set_active(True)
+
+# ---- typed mode (for desktops without a password prompt)
+win.cfg.ask_password_to_delete = False
+n_before = len(dialogs)
+rv2c = None
+dialogs_before = len(dialogs)
+RESP[0] = "cancel"
+rv._confirm(None)
+dd = dialogs[-1]
+check("typed mode: confirmation dialog shown", len(dialogs) == dialogs_before + 1 and "cannot be undone" in dd.get_body())
 check("delete is locked until DELETE is typed", not dd.get_response_enabled("delete"))
 dd._confirm_entry.set_text("delet")
 check("a partial word does not unlock it", not dd.get_response_enabled("delete"))
@@ -403,7 +434,12 @@ dd._confirm_entry.set_text(" delete ")
 check("typing DELETE unlocks it", dd.get_response_enabled("delete"))
 dd._confirm_entry.set_text("")
 check("clearing the box locks it again", not dd.get_response_enabled("delete"))
-check("deleted only the chosen recording", pump(lambda: bool(done_msgs), 5) and not (d / "GX010002.MP4").exists()
+check("cancelling deletes nothing", (d / "GX010002.MP4").exists() and not done_msgs)
+RESP[0] = "delete"
+win.cfg.ask_password_to_delete = True
+system.authorize = fake_auth("ok")
+rv._confirm(None)
+check("approved password: deleted only the chosen recording", pump(lambda: bool(done_msgs), 8) and not (d / "GX010002.MP4").exists()
       and (d / "GX010001.MP4").exists() and (d / "GX020001.MP4").exists() and (d / "GOPR0003.JPG").exists(),
       f"msgs={done_msgs} left={sorted(p.name for p in d.iterdir())}")
 check("library copy of deleted clip kept", any(TMP.glob("lib/**/GX010002.MP4")))

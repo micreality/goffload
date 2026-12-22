@@ -36,6 +36,8 @@ if [[ $REMOVE == 1 ]]; then
   rm -rf "$VENV" 2>/dev/null || { sleep 2; rm -rf "$VENV"; }
   systemctl --user daemon-reload 2>/dev/null || true
   echo "Removed. Your footage, catalog ($DATA/goffload/catalog.db) and settings were not touched."
+  [[ -f /usr/share/polkit-1/actions/dev.goffload.policy ]] && \
+    echo "(One small system file is left behind: sudo rm /usr/share/polkit-1/actions/dev.goffload.policy)"
   exit 0
 fi
 
@@ -82,6 +84,17 @@ chmod 644 "$DATA/applications/dev.goffload.GoPro.desktop"
 install -m644 "$HERE/packaging/goffload-watch.service" "$CONF/systemd/user/goffload-watch.service"
 systemctl --user daemon-reload 2>/dev/null || true
 command -v update-desktop-database >/dev/null && update-desktop-database "$DATA/applications" 2>/dev/null || true
+
+# ---- 2b. nicer wording for the password prompt shown before deleting from a card (optional, needs admin rights)
+POLICY_SRC="$HERE/packaging/dev.goffload.policy"
+POLICY_DST=/usr/share/polkit-1/actions/dev.goffload.policy
+if [[ -f $POLICY_SRC ]] && ! cmp -s "$POLICY_SRC" "$POLICY_DST" 2>/dev/null; then
+  if [[ $EUID == 0 ]]; then install -Dm644 "$POLICY_SRC" "$POLICY_DST"
+  elif command -v sudo >/dev/null 2>&1 && { [[ -t 0 ]] && sudo install -Dm644 "$POLICY_SRC" "$POLICY_DST" \
+        || sudo -n install -Dm644 "$POLICY_SRC" "$POLICY_DST"; } 2>/dev/null; then :
+  else echo "(Skipped the password-prompt wording: it needs admin rights. The prompt still works, just with generic text.)"
+  fi
+fi
 
 # ---- 3. auto-import in the background
 if [[ $SERVICE == 1 ]]; then
