@@ -150,3 +150,7 @@ This is an independent project. It isn't made by, or connected to, GoPro, Inc. G
 trademarks of their owner. The camera support is written against GoPro's public Open GoPro documentation.
 
 It relies on a lot of other people's work: GTK, libadwaita, PyGObject, FFmpeg, rsync, rclone and udisks2.
+
+## iPhone
+
+There is also an iPhone app. GitHub builds it, so you don't need Xcode. See [docs/iphone.md](docs/iphone.md).
